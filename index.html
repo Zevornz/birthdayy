@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  ===== คู่มือจุดแก้ไข (เฉพาะเจ้าของเว็บ) =====
+  แก้ชื่อแท็บ/ข้อความตอนแชร์ลิงก์: บรรทัด title และ og:title / og:description ด้านล่างนี้
+  แก้ข้อความ รูป เพลง สี: ไปที่ส่วน script ด้านล่างแล้วหา "const DEFAULT" (มีคำอธิบายทุกช่อง)
+  รหัสเปิดแผงตั้งค่า: หา "ADMIN_KEY" แล้วเปลี่ยนเป็นรหัสของคุณ
+  ความเร็ว/จำนวนต่าง ๆ: ค้นหาคำว่า [แก้ได้] ในไฟล์นี้
+-->
 <title>🎁 ของขวัญสำหรับเธอ</title>
 <meta property="og:title" content="🎁 มีของขวัญรอเธออยู่">
 <meta property="og:description" content="แตะเพื่อเปิดของขวัญ">
@@ -62,7 +69,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </head>
 <body>
 <canvas id="rain"></canvas><canvas id="dots"></canvas>
-<button id="gear" aria-label="ตั้งค่า">⚙ ตั้งค่า</button>
+<button id="gear" aria-label="ตั้งค่า" style="display:none">⚙ ตั้งค่า</button>
 <button id="mus" aria-label="เล่น/หยุดเพลง">▶</button>
 
 <section class="stage on" id="s-gift">
@@ -74,13 +81,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <div class="bmsg"><span id="bt"></span><i class="mh">💕</i></div>
   <div class="bk" id="bk"><div class="bi" id="bi"></div></div>
   <p id="bh"></p>
-  <button id="toHeart">จิ้มๆ 💗</button>
+  <button id="toHeart">ไปหน้าสุดท้าย 💗</button>
 </section>
 
 <section class="stage" id="s-heart"><div id="hbox"></div></section>
 
-<aside id="panel" aria-label="ตั้งค่า">
-  <h2>⚙ ตั้งค่าเว็บ</h2>
+<aside id="panel" aria-label="ตั้งค่า" style="display:none">
+  <h2>⚙ โหมดเจ้าของเว็บ</h2>
+  <small>ค่าที่แก้ตรงนี้ใช้ดูตัวอย่างในเครื่องคุณเท่านั้น คนอื่นไม่เห็น ถ้าจะให้ถาวร กด "คัดลอกโค้ด DEFAULT" แล้วไปวางทับ const DEFAULT ในไฟล์ index.html บน GitHub</small>
   <label for="f-to">ชื่อคนรับ</label><input id="f-to">
   <label for="f-main">ข้อความหลัก (แสดงเป็นจุด)</label><textarea id="f-main" rows="3"></textarea><small>แยกแต่ละหน้าจอด้วยเครื่องหมาย |</small>
   <label for="f-rain">ตัวอักษรในสายฝน</label><input id="f-rain"><small>เช่น HAPPYBIRTHDAY หรือชื่อเธอ</small>
@@ -94,28 +102,41 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <label for="f-sec">นับถอยหลัง (วินาที)</label>
   <select id="f-sec"><option>3</option><option>5</option><option>10</option></select>
   <label for="f-music">ลิงก์เพลง (.mp3)</label><input id="f-music" placeholder="music/song.mp3"><small>วางไฟล์ในโฟลเดอร์ music/ แล้วใส่ชื่อ</small>
-  <button id="apply">ใช้ค่านี้</button><button id="copy">คัดลอกลิงก์ที่แชร์ได้</button>
+  <button id="apply">ใช้ค่านี้</button><button id="copy">คัดลอกโค้ด DEFAULT</button>
   <p id="msg" role="status" style="margin-top:10px"></p>
 </aside>
 <audio id="bgm" loop></audio>
 
 <script>
-/* ===== ค่าเริ่มต้น แก้ตรงนี้ได้เลย ===== */
+/* ===================== จุดแก้ไขหลัก (เจ้าของเว็บ) =====================
+   [1] const DEFAULT  = ข้อความ/รูป/เพลง/สี ที่คนดูจะเห็นจริง (แก้ตรงนี้แล้ว Commit ขึ้น GitHub)
+   [2] ADMIN_KEY      = รหัสเปิดแผงตั้งค่า เปิดโดยเติม ?admin=รหัส ท้ายลิงก์ เช่น https://เว็บคุณ.vercel.app/?admin=รหัส
+       (คนดูทั่วไปจะไม่เห็นปุ่มตั้งค่า และแก้ลิงก์เพื่อเปลี่ยนข้อความไม่ได้)
+   [3] ค้นหาคำว่า [แก้ได้] เพื่อหาจุดปรับความเร็ว/จำนวนต่าง ๆ
+   ===================================================================== */
+const ADMIN_KEY="change-me-123"; /* [แก้ได้] เปลี่ยนเป็นรหัสลับของคุณ (ภาษาอังกฤษ/ตัวเลข ห้ามเว้นวรรค) */
+
+/* ===== ค่าเริ่มต้น (สิ่งที่คนดูเห็น) ===== */
 const DEFAULT={
-  to:"ที่รัก",
-  main:"HAPPY|BIRTHDAY|TO|BABE|♥",
-  rain:"HAPPYBIRTHDAY",
-  photos:"photos/1.jpg\nphotos/2.jpg\nphotos/3.jpg\nphotos/4.jpg\nphotos/5.jpg\nphotos/6.jpg\nphotos/7.jpg\nphotos/8.jpg\nphotos/9.jpg\nphotos/10.jpg",
-  cover:"photos/cover.jpg",
-  back:"photos/back.jpg",
+  to:"ที่รัก",              /* ชื่อคนรับ แสดงที่หน้ากล่องของขวัญและบนปกสมุด */
+  main:"HAPPY|BIRTHDAY|TO|BABE|♥", /* ข้อความหน้าฝนตัวอักษร คั่นแต่ละจอด้วย | ใส่ ♥ = หัวใจจุด */
+  rain:"HAPPYBIRTHDAY",     /* ตัวอักษรที่ตกเป็นสายฝน */
+  photos:"photos/1.jpg\nphotos/2.jpg\nphotos/3.jpg\nphotos/4.jpg\nphotos/5.jpg\nphotos/6.jpg\nphotos/7.jpg\nphotos/8.jpg\nphotos/9.jpg\nphotos/10.jpg",                /* รูปในสมุดและหัวใจ คั่นด้วย \n เช่น "photos/1.jpg\nphotos/2.jpg" */
+  cover:"photos/cover.jpg",                 /* รูปหน้าปก เช่น "photos/cover.jpg" (ว่าง = ปกสีแดง) */
+  back:"photos/back.jpg",                  /* รูปหลังปก เช่น "photos/back.jpg" */
   pages:"Happy Birthday kub ❤️\nขอให้สุขภาพร่างกายแข็งแรงยกบ้านได้ทั้งหลัง 💗\nขอให้มีความสุขมากๆล้นๆเลยยยย\nขอให้ปีนี้และปีต่อๆไปเต็มไปด้วยรอยยิ้ม\nคิดสิ่งใดทำอะไรก็ ขอให้ประสบความสำเร็จนะ\nอิอิ ❤️",
-  color:"pink", sec:"3", music:"music/song.mp3"
+  color:"pink",             /* สี: pink / blue / purple / gold */
+  sec:"3",                  /* นับถอยหลังกี่วินาที: 3 / 5 / 10 */
+  music:"music/song.mp3"                  /* เพลง เช่น "music/song.mp3" (ว่าง = ไม่มีเพลง) */
 };
+/* [แก้ได้] สีชุดต่าง ๆ: [สีเข้ม, สีอ่อน] */
 const PAL={pink:["#ff3d8f","#ff9cc4"],blue:["#2fa8ff","#a8dcff"],purple:["#a96bff","#d9c2ff"],gold:["#ffb52e","#ffe3a0"]};
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
+const ADMIN=!!ADMIN_KEY&&q.get('admin')===ADMIN_KEY;
 const C={...DEFAULT};
-for(const k of Object.keys(DEFAULT)){const v=q.get(k);if(v!==null)C[k]=v}
+if(ADMIN)for(const k of Object.keys(DEFAULT)){const v=q.get(k);if(v!==null)C[k]=v}
+if(ADMIN){$('gear').style.display='';$('panel').style.display=''}
 const F={to:'f-to',main:'f-main',rain:'f-rain',photos:'f-photos',cover:'f-cover',back:'f-back',pages:'f-pages',color:'f-color',sec:'f-sec',music:'f-music'};
 function fill(){
   for(const k in F)$(F[k]).value=C[k];
@@ -199,7 +220,7 @@ function dotText(txt,big){
   const r=pointsOf(txt,big);P=r.list;PG=r.g;paint(P,PG,1,.42);
 }
 /* particle swarm: thousands of round dots of mixed sizes drift from one text into the next */
-let parts=[];const PN=2400;
+let parts=[];const PN=2400; /* [แก้ได้] จำนวนจุดในฝูง ถ้ามือถือกระตุกให้ลดเหลือ 1500 */
 function swarm(txt){
   const r=pointsOf(txt,false),L=r.list,g=r.g;if(!L.length)return;
   const now=performance.now();
@@ -248,6 +269,7 @@ function open(){
 }
 function reveal(){
   const L=C.main.split('|').map(s=>s.trim()).filter(Boolean);
+  /* [แก้ได้] 3000 = เวลาต่อ 1 ข้อความ (มิลลิวินาที), 3800 = เวลารอหลังข้อความสุดท้ายก่อนเข้าสมุด */
   L.forEach((t,i)=>later(()=>swarm(t),i*2400));
   later(openBook,(L.length-1)*2400+2800);
 }
@@ -318,15 +340,17 @@ function openBook(){
   msgs=C.pages.split('\n').map(x=>x.trim()).filter(Boolean);
   twinkle();buildBook();
 }
+/* [แก้ได้] เลข 4000 ด้านล่าง = ความเร็วพลิกหน้าอัตโนมัติ (มิลลิวินาที ต่อ 1 ใบ) */
 $('bk').onclick=()=>{
   if(playing)return;
-  if(sp_===0){playing=true;$('bh').textContent='';nextLeaf();tick=setInterval(nextLeaf,6000)}
+  if(sp_===0){playing=true;$('bh').textContent='';nextLeaf();tick=setInterval(nextLeaf,4000)}
   else if(sp_>=N)buildBook();
 };
 $('f-cover-file').onchange=e=>{const f=e.target.files[0];eC=f?URL.createObjectURL(f):'';$('msg').textContent='เลือกรูปหน้าปกแล้ว กด "ใช้ค่านี้" เพื่อดู'};
 $('f-back-file').onchange=e=>{const f=e.target.files[0];eB=f?URL.createObjectURL(f):'';$('msg').textContent='เลือกรูปหลังปกแล้ว กด "ใช้ค่านี้" เพื่อดู'};
 
 /* final page: photos gather at the center, then glide into a heart */
+/* [แก้ได้] n=30 ในบรรทัดถัดไป = จำนวนรูปที่เรียงเป็นหัวใจ */
 function buildHeart(){
   T.forEach(clearTimeout);T=[];
   const box=$('hbox');box.innerHTML='';box.classList.remove('beat');
@@ -356,11 +380,10 @@ function read(){for(const k in F)C[k]=$(F[k]).value}
 $('apply').onclick=()=>{read();fill();$('panel').classList.remove('on');
   stopAll();started=false;$('gift').classList.remove('open');show('s-gift')};
 $('copy').onclick=async()=>{
-  read();const p=new URLSearchParams();
-  for(const k in DEFAULT)if(C[k]!==DEFAULT[k])p.set(k,C[k]);
-  const url=location.origin+location.pathname+(p.toString()?'?'+p.toString():'');
-  try{await navigator.clipboard.writeText(url);$('msg').textContent='คัดลอกลิงก์แล้ว ส่งให้เขาได้เลย 🎉'}
-  catch{$('msg').textContent=url}
+  read();
+  const code='const DEFAULT={\n'+Object.keys(DEFAULT).map(k=>'  '+k+':'+JSON.stringify(C[k])).join(',\n')+'\n};';
+  try{await navigator.clipboard.writeText(code);$('msg').textContent='คัดลอกแล้ว ไปวางทับ const DEFAULT ใน index.html (รูปที่เลือกจากเครื่องไม่ถูกรวม ต้องใส่พาธเอง)'}
+  catch{$('msg').textContent=code}
 };
 </script>
 </body>
