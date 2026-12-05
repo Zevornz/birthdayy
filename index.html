@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎁 ของขวัญสำหรับเธอ</title>
+<meta property="og:title" content="🎁 มีของขวัญรอเธออยู่">
+<meta property="og:description" content="แตะเพื่อเปิดของขวัญ">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Mali:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--ink:#fff3f0;--rose:#ff4f93;--gold:#ffd27a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Mali','Sarabun',sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0}
+.stage{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.stage.on{display:flex}
+#s-text{justify-content:flex-end;padding-bottom:44px;pointer-events:none}
+#s-text button{pointer-events:auto}
+.gift{width:150px;height:150px;position:relative;cursor:pointer;animation:wob 2s infinite}
+.gift .box{position:absolute;bottom:0;width:100%;height:95px;background:var(--rose);border-radius:6px}
+.gift .lid{position:absolute;top:10px;left:-8px;width:166px;height:34px;background:#ff2f7c;border-radius:6px;transition:transform .5s}
+.gift .box:before,.gift .lid:before{content:"";position:absolute;left:50%;width:24px;margin-left:-12px;top:0;bottom:0;background:var(--gold)}
+.gift.open .lid{transform:translateY(-60px) rotate(-18deg)}
+@keyframes wob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.hint{margin-top:28px;opacity:.8}
+button{font:inherit;color:#000;background:var(--gold);border:0;border-radius:99px;padding:12px 26px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #fff}
+#toBook{display:none}
+.book{width:min(86vw,380px);min-height:340px;padding:34px 28px;background:#fff6e8;color:#4a2a36;border-radius:6px 16px 16px 6px;box-shadow:-10px 0 0 #c9577f,0 18px 40px #0008;font-size:20px;line-height:1.7;display:flex;align-items:center;justify-content:center;transition:transform .35s;transform-origin:left}
+.book.turn{transform:perspective(900px) rotateY(-80deg)}
+.nav{margin-top:22px;display:flex;gap:14px;align-items:center}
+.nav button{padding:10px 20px}
+.heart{position:fixed;bottom:-30px;pointer-events:none;animation:up linear forwards;z-index:1}
+@keyframes up{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
+#gear{position:fixed;top:12px;left:12px;z-index:9;background:#fff2;color:var(--ink);padding:8px 14px}
+#panel{position:fixed;inset:0 0 0 auto;width:min(92vw,360px);background:#2a1630;z-index:10;padding:20px;overflow:auto;transform:translateX(105%);transition:.3s;font-size:15px}
+#panel.on{transform:none}
+#panel label{display:block;margin:14px 0 4px}
+#panel input,#panel textarea,#panel select{width:100%;padding:8px;border-radius:8px;border:1px solid #fff4;background:#000;color:var(--ink);font:inherit}
+#panel small{opacity:.6;display:block;margin-top:3px}
+#panel button{margin:14px 8px 0 0}
+#mus{position:fixed;top:12px;right:12px;z-index:9;width:44px;height:44px;padding:0;border-radius:50%;background:#000;color:#fff;border:1px solid #fff3;display:none}
+#s-book{gap:5vh}
+.bmsg{position:relative;width:min(92vw,650px);min-height:130px;padding:28px 44px;background:#fafafa;color:#a8432d;border-radius:22px;box-shadow:0 0 40px #ff7aa822;display:flex;align-items:center;justify-content:center;text-align:center;font:600 clamp(22px,5.5vw,34px)/1.4 'Dancing Script','Mali',cursive}
+#bt{transition:opacity .25s}
+.mh{position:absolute;top:12px;right:16px;font-size:22px;font-style:normal}
+.bk{position:relative;width:min(92vw,608px);aspect-ratio:3/2;cursor:pointer;animation:bkin .9s both}
+@keyframes bkin{from{opacity:0;transform:scale(.9)}}
+.bi{position:absolute;inset:0;transition:transform .9s ease-in-out;transform:translateX(-25%)}
+.leaf{position:absolute;top:0;right:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s ease-in-out}
+.face{position:absolute;inset:0;backface-visibility:hidden;border:2px solid #fff;border-radius:0 8px 8px 0;display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:inset 10px 0 14px -10px #0007;overflow:hidden}
+.face.b{transform:rotateY(180deg);border-radius:8px 0 0 8px;box-shadow:inset -10px 0 14px -10px #0007}
+.ct{font:600 clamp(24px,6vw,38px)/1.3 'Dancing Script','Mali',cursive;color:#ffd27a;text-align:center;padding:0 12px}
+#bh{color:#fffa;font-size:14px;min-height:20px}
+#toHeart{display:none}
+#hbox{position:relative;width:min(92vw,72vh,620px);aspect-ratio:1}
+.ht{position:absolute;left:50%;top:50%;border:3px solid #fff;border-radius:12px;box-shadow:0 0 12px #ff8fbf,0 0 26px #ff8fbf99;display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden}
+.beat{animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.035)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas><canvas id="dots"></canvas>
+<button id="gear" aria-label="ตั้งค่า">⚙ ตั้งค่า</button>
+<button id="mus" aria-label="เล่น/หยุดเพลง">▶</button>
+
+<section class="stage on" id="s-gift">
+  <div class="gift" id="gift" role="button" tabindex="0" aria-label="เปิดของขวัญ"><div class="lid"></div><div class="box"></div></div>
+  <p class="hint" id="hint"></p>
+</section>
+<section class="stage" id="s-text"></section>
+<section class="stage" id="s-book">
+  <div class="bmsg"><span id="bt"></span><i class="mh">💕</i></div>
+  <div class="bk" id="bk"><div class="bi" id="bi"></div></div>
+  <p id="bh"></p>
+  <button id="toHeart">จิ้มๆ 💗</button>
+</section>
+
+<section class="stage" id="s-heart"><div id="hbox"></div></section>
+
+<aside id="panel" aria-label="ตั้งค่า">
+  <h2>⚙ ตั้งค่าเว็บ</h2>
+  <label for="f-to">ชื่อคนรับ</label><input id="f-to">
+  <label for="f-main">ข้อความหลัก (แสดงเป็นจุด)</label><textarea id="f-main" rows="3"></textarea><small>แยกแต่ละหน้าจอด้วยเครื่องหมาย |</small>
+  <label for="f-rain">ตัวอักษรในสายฝน</label><input id="f-rain"><small>เช่น HAPPYBIRTHDAY หรือชื่อเธอ</small>
+  <label for="f-photos">รูปในสมุด (พาธรูป)</label><textarea id="f-photos" rows="4" placeholder="photos/1.jpg&#10;photos/2.jpg"></textarea><small>1 บรรทัด = 1 รูป วางไฟล์ในโฟลเดอร์ photos/</small>
+  <label for="f-file">ลองดูรูปจากเครื่อง (ชั่วคราว)</label><input type="file" id="f-file" accept="image/*" multiple><small>เห็นเฉพาะในเครื่องคุณ ถ้าจะให้คนอื่นเห็นต้องใส่พาธด้านบน</small>
+  <label for="f-cover">รูปหน้าปกสมุด (พาธ)</label><input id="f-cover" placeholder="photos/cover.jpg"><input type="file" id="f-cover-file" accept="image/*" style="margin-top:6px">
+  <label for="f-back">รูปหลังปกสมุด (พาธ)</label><input id="f-back" placeholder="photos/back.jpg"><input type="file" id="f-back-file" accept="image/*" style="margin-top:6px">
+  <label for="f-pages">ข้อความบนการ์ดด้านบนสมุด</label><textarea id="f-pages" rows="6"></textarea><small>1 บรรทัด = 1 หน้า</small>
+  <label for="f-color">สี</label>
+  <select id="f-color"><option value="pink">ชมพูหวาน</option><option value="blue">ฟ้าเย็น</option><option value="purple">ม่วงฝัน</option><option value="gold">ทองอบอุ่น</option></select>
+  <label for="f-sec">นับถอยหลัง (วินาที)</label>
+  <select id="f-sec"><option>3</option><option>5</option><option>10</option></select>
+  <label for="f-music">ลิงก์เพลง (.mp3)</label><input id="f-music" placeholder="music/song.mp3"><small>วางไฟล์ในโฟลเดอร์ music/ แล้วใส่ชื่อ</small>
+  <button id="apply">ใช้ค่านี้</button><button id="copy">คัดลอกลิงก์ที่แชร์ได้</button>
+  <p id="msg" role="status" style="margin-top:10px"></p>
+</aside>
+<audio id="bgm" loop></audio>
+
+<script>
+/* ===== ค่าเริ่มต้น แก้ตรงนี้ได้เลย ===== */
+const DEFAULT={
+  to:"ที่รัก",
+  main:"HAPPY|BIRTHDAY|TO|BABE|♥",
+  rain:"HAPPYBIRTHDAY",
+  photos:"photos/1.jpg\nphotos/2.jpg\nphotos/3.jpg\nphotos/4.jpg\nphotos/5.jpg\nphotos/6.jpg\nphotos/7.jpg\nphotos/8.jpg\nphotos/9.jpg\nphotos/10.jpg",
+  cover:"photos/cover.jpg",
+  back:"photos/back.jpg",
+  pages:"Happy Birthday kub ❤️\nขอให้สุขภาพร่างกายแข็งแรงยกบ้านได้ทั้งหลัง 💗\nขอให้มีความสุขมากๆล้นๆเลยยยย\nขอให้ปีนี้และปีต่อๆไปเต็มไปด้วยรอยยิ้ม\nคิดสิ่งใดทำอะไรก็ ขอให้ประสบความสำเร็จนะ\nอิอิ ❤️",
+  color:"pink", sec:"3", music:"music/song.mp3"
+};
+const PAL={pink:["#ff3d8f","#ff9cc4"],blue:["#2fa8ff","#a8dcff"],purple:["#a96bff","#d9c2ff"],gold:["#ffb52e","#ffe3a0"]};
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const C={...DEFAULT};
+for(const k of Object.keys(DEFAULT)){const v=q.get(k);if(v!==null)C[k]=v}
+const F={to:'f-to',main:'f-main',rain:'f-rain',photos:'f-photos',cover:'f-cover',back:'f-back',pages:'f-pages',color:'f-color',sec:'f-sec',music:'f-music'};
+function fill(){
+  for(const k in F)$(F[k]).value=C[k];
+  $('hint').textContent=`มีของขวัญรอ ${C.to} อยู่ — แตะเพื่อเปิด`;
+  document.title='🎁 ของขวัญสำหรับ '+C.to;
+  if(C.music)$('bgm').src=C.music;
+  $('mus').style.display=C.music?'block':'none'}
+fill();
+const bgm=$('bgm');
+bgm.onplay=bgm.onpause=()=>{$('mus').textContent=bgm.paused?'▶':'⏸'};
+$('mus').onclick=()=>bgm.paused?bgm.play().catch(()=>{}):bgm.pause();
+function show(id){document.querySelectorAll('.stage').forEach(s=>s.classList.toggle('on',s.id===id))}
+
+/* timers */
+let T=[],tick=0,hearts=0;
+const later=(f,ms)=>T.push(setTimeout(f,ms));
+function stopAll(){T.forEach(clearTimeout);T=[];clearInterval(tick);clearInterval(hearts);clear()}
+
+/* canvases */
+const cv=$('rain'),cx=cv.getContext('2d'),dv=$('dots'),dx=dv.getContext('2d'),fs=26;
+function size(){cv.width=dv.width=innerWidth;cv.height=dv.height=innerHeight}
+addEventListener('resize',size);size();
+function clear(){cancelAnimationFrame(raf2);cancelAnimationFrame(graf);cancelAnimationFrame(sraf);P=[];parts=[];cx.clearRect(0,0,cv.width,cv.height);dx.clearRect(0,0,dv.width,dv.height)}
+
+/* matrix rain: bold letters, bright heads, fading trails */
+function startRain(){
+  const chars=[...(C.rain||'HAPPYBIRTHDAY').replace(/\s/g,'')];
+  const [c1,c2]=PAL[C.color]||PAL.pink;
+  const W=cv.width,H=cv.height,nc=Math.ceil(W/fs),nr=Math.ceil(H/fs);
+  const drops=Array.from({length:nc},()=>-Math.floor(Math.random()*nr));
+  cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  tick=setInterval(()=>{
+    cx.fillStyle='rgba(0,0,0,.08)';cx.fillRect(0,0,W,H);
+    cx.font='bold '+fs+'px "Courier New",monospace';cx.textAlign='center';
+    drops.forEach((r,i)=>{
+      if(r>=0){
+        cx.fillStyle=Math.random()<.12?'#fff':(Math.random()<.5?c1:c2);
+        cx.fillText(chars[(Math.random()*chars.length)|0],i*fs+fs/2,r*fs+fs);
+      }
+      drops[i]++;
+      if(drops[i]*fs>H+fs&&Math.random()>.975)drops[i]=-Math.floor(Math.random()*12);
+    });
+  },55);
+}
+
+/* dot-matrix text: points are sampled from text/heart, then dissolve and re-form */
+let P=[],PG=6,raf2=0;
+function pointsOf(txt,big){
+  const W=dv.width,H=dv.height,off=document.createElement('canvas');off.width=W;off.height=H;
+  const o=off.getContext('2d');
+  let f=big?Math.min(H*.5,W*.55):Math.min(H*.2,W*.2);
+  const font=s=>'bold '+s+'px Mali,"Courier New",sans-serif';
+  o.fillStyle='#fff';
+  if(/^(❤️?|♥️?|💗|💖|💕|<3|heart)$/i.test(txt)){
+    f=Math.min(W,H)*.6;const s=f/32;o.beginPath();
+    for(let a=0;a<=6.29;a+=.02){
+      const x=16*Math.sin(a)**3,y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
+      a?o.lineTo(W/2+x*s,H/2.1-y*s):o.moveTo(W/2+x*s,H/2.1-y*s)}
+    o.fill();
+  }else{
+    o.font=font(f);const w=o.measureText(txt).width;
+    if(w>W*.88)f=f*W*.88/w;
+    o.font=font(f);o.textAlign='center';o.textBaseline='middle';
+    o.fillText(txt,W/2,H/2);
+  }
+  const g=Math.max(5,Math.round(f/34)),d=o.getImageData(0,0,W,H).data,list=[];
+  for(let y=g/2;y<H;y+=g)for(let x=g/2;x<W;x+=g)
+    if(d[((y|0)*W+(x|0))*4+3]>128)list.push({x,y});
+  return{list,g};
+}
+function paint(list,g,a,k){
+  const c=(PAL[C.color]||PAL.pink)[0];
+  dx.fillStyle=c;dx.shadowColor=c;dx.shadowBlur=10;dx.globalAlpha=a;
+  dx.beginPath();
+  for(const p of list){dx.moveTo(p.x+g*k,p.y);dx.arc(p.x,p.y,g*k,0,7)}
+  dx.fill();dx.globalAlpha=1;
+}
+/* instant (countdown digits) */
+function dotText(txt,big){
+  cancelAnimationFrame(raf2);dx.clearRect(0,0,dv.width,dv.height);
+  const r=pointsOf(txt,big);P=r.list;PG=r.g;paint(P,PG,1,.42);
+}
+/* particle swarm: thousands of round dots of mixed sizes drift from one text into the next */
+let parts=[];const PN=2400;
+function swarm(txt){
+  const r=pointsOf(txt,false),L=r.list,g=r.g;if(!L.length)return;
+  const now=performance.now();
+  if(!parts.length){
+    parts=Array.from({length:PN},()=>{const q=P.length?P[(Math.random()*P.length)|0]:{x:dv.width/2,y:dv.height/2};
+      return{x:q.x,y:q.y,vx:0,vy:0,tx:q.x,ty:q.y,r:2,t0:0}});
+  }
+  const r0=Math.sqrt(1.1*L.length*g*g/(PN*Math.PI));
+  parts.forEach(p=>{
+    const q=L[(Math.random()*L.length)|0],a=Math.random()*6.28,d=Math.random()<.06?g*(1+Math.random()*5):0;
+    p.tx=q.x+(Math.random()-.5)*g+Math.cos(a)*d;p.ty=q.y+(Math.random()-.5)*g+Math.sin(a)*d;
+    p.r=r0*(.6+Math.random()*.9);p.t0=now+Math.random()*350;
+    p.vx+=(Math.random()-.5)*10;p.vy+=(Math.random()-.5)*10;
+  });
+  cancelAnimationFrame(raf2);
+  const cols=PAL[C.color]||PAL.pink;
+  (function f(t){
+    dx.clearRect(0,0,dv.width,dv.height);
+    for(const p of parts){
+      if(t>=p.t0){p.vx=(p.vx+(p.tx-p.x)*.03)*.86;p.vy=(p.vy+(p.ty-p.y)*.03)*.86}
+      p.x+=p.vx+(Math.random()-.5)*.5;p.y+=p.vy+(Math.random()-.5)*.5;
+    }
+    dx.shadowBlur=8;
+    for(let c=0;c<2;c++){
+      dx.fillStyle=dx.shadowColor=cols[c];dx.beginPath();
+      for(let i=c;i<parts.length;i+=2){const p=parts[i];dx.moveTo(p.x+p.r,p.y);dx.arc(p.x,p.y,p.r,0,7)}
+      dx.fill();
+    }
+    raf2=requestAnimationFrame(f);
+  })(performance.now());
+}
+
+/* flow: gift -> countdown over rain -> dotted messages -> book */
+let started=false;
+function open(){
+  if(started)return;started=true;
+  $('gift').classList.add('open');
+  if(C.music)$('bgm').play().catch(()=>{});
+  later(()=>{
+    let n=+C.sec;show('s-text');startRain();dotText(String(n),true);
+    const t=setInterval(()=>{
+      n--;
+      if(n<=0){clearInterval(t);reveal()}else dotText(String(n),true)
+    },1000);T.push(t);
+  },700);
+}
+function reveal(){
+  const L=C.main.split('|').map(s=>s.trim()).filter(Boolean);
+  L.forEach((t,i)=>later(()=>swarm(t),i*2400));
+  later(openBook,(L.length-1)*2400+2800);
+}
+$('gift').onclick=open;
+$('gift').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')open()};
+
+let graf=0,sraf=0,extra=[];
+$('f-file').onchange=e=>{extra=[...e.target.files].map(f=>URL.createObjectURL(f));$('msg').textContent=`เลือกรูปแล้ว ${extra.length} รูป กด "ใช้ค่านี้" เพื่อดู`};
+
+/* book: starry sky, message card, a real book with covers that opens itself page by page */
+let ph=[],N=2,sp_=0,lv=[],playing=false,msgs=[],eC='',eB='';
+function twinkle(){
+  const W=cv.width,H=cv.height,st=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.8,p:Math.random()*6,s:.5+Math.random()*1.5}));
+  (function f(now){
+    cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.fillStyle='#fff';
+    st.forEach(o=>{cx.globalAlpha=.25+.75*Math.abs(Math.sin(now/1000*o.s+o.p));cx.beginPath();cx.arc(o.x,o.y,o.r,0,7);cx.fill()});
+    cx.globalAlpha=1;sraf=requestAnimationFrame(f);
+  })(performance.now());
+}
+function face(el,k){
+  const u=ph.length?ph[k%ph.length]:null;
+  if(u){el.style.background=`#222 center/cover url("${u}")`;el.textContent=''}
+  else{const h=330+(k*23)%50;el.style.background=`linear-gradient(145deg,hsl(${h} 80% 86%),hsl(${h} 70% 66%))`;el.textContent=['💗','🎂','✨','🎁','🌸','💌'][k%6]}
+}
+function coverFace(el,kind){
+  const u=((kind==='cover'?C.cover:C.back)||'').trim()||(kind==='cover'?eC:eB);
+  el.textContent='';
+  if(u)el.style.background=`#222 center/cover url("${u}")`;
+  else{el.style.background='linear-gradient(145deg,#8c2447,#3d0f20)';
+    const t=document.createElement('span');t.className='ct';t.textContent=kind==='cover'?`For ${C.to} ♥`:'♥';el.appendChild(t)}
+}
+function setMsg(now){
+  const t=msgs[Math.max(0,Math.min(sp_-1,msgs.length-1))]||'',el=$('bt');
+  if(now){el.textContent=t;el.style.opacity=1;return}
+  el.style.opacity=0;later(()=>{el.textContent=t;el.style.opacity=1},250);
+}
+function buildBook(){
+  clearInterval(tick);playing=false;sp_=0;
+  const bi=$('bi');bi.style.transition='none';bi.style.transform='translateX(-25%)';bi.innerHTML='';
+  const p=ph.length?ph.length+(ph.length%2):6;
+  const items=['cover',...Array.from({length:p},(_,k)=>k),'back'];
+  N=items.length/2;lv=[];
+  const fill=(el,it)=>typeof it==='number'?face(el,it):coverFace(el,it);
+  for(let j=0;j<N;j++){
+    const lf=document.createElement('div'),f=document.createElement('div'),b=document.createElement('div');
+    lf.className='leaf';f.className='face';b.className='face b';
+    fill(f,items[2*j]);fill(b,items[2*j+1]);lf.append(f,b);
+    lf.style.zIndex=N-j;lf.style.transform='perspective(1800px) rotateY(0deg)';
+    bi.appendChild(lf);lv.push(lf);
+  }
+  void bi.offsetWidth;bi.style.transition='';
+  const bk=$('bk');bk.style.animation='none';void bk.offsetWidth;bk.style.animation='';
+  setMsg(true);$('bh').textContent='แตะที่สมุดเพื่อเปิด 📖';$('toHeart').style.display='none';
+}
+function nextLeaf(){
+  if(sp_>=N)return;
+  const j=sp_,lf=lv[j];lf.style.zIndex=100;
+  lf.style.transform='perspective(1800px) rotateY(-180deg)';
+  if(j===0)$('bi').style.transform='translateX(0)';
+  if(j===N-1)$('bi').style.transform='translateX(25%)';
+  sp_++;setMsg();
+  later(()=>{lf.style.zIndex=j+1},950);
+  if(sp_>=N){clearInterval(tick);playing=false;later(()=>{$('bh').textContent='แตะที่สมุดเพื่อดูอีกครั้ง';$('toHeart').style.display='inline-block'},1000)}
+}
+function openBook(){
+  stopAll();show('s-book');
+  ph=C.photos.split('\n').map(x=>x.trim()).filter(Boolean).concat(extra);
+  msgs=C.pages.split('\n').map(x=>x.trim()).filter(Boolean);
+  twinkle();buildBook();
+}
+$('bk').onclick=()=>{
+  if(playing)return;
+  if(sp_===0){playing=true;$('bh').textContent='';nextLeaf();tick=setInterval(nextLeaf,6000)}
+  else if(sp_>=N)buildBook();
+};
+$('f-cover-file').onchange=e=>{const f=e.target.files[0];eC=f?URL.createObjectURL(f):'';$('msg').textContent='เลือกรูปหน้าปกแล้ว กด "ใช้ค่านี้" เพื่อดู'};
+$('f-back-file').onchange=e=>{const f=e.target.files[0];eB=f?URL.createObjectURL(f):'';$('msg').textContent='เลือกรูปหลังปกแล้ว กด "ใช้ค่านี้" เพื่อดู'};
+
+/* final page: photos gather at the center, then glide into a heart */
+function buildHeart(){
+  T.forEach(clearTimeout);T=[];
+  const box=$('hbox');box.innerHTML='';box.classList.remove('beat');
+  const W=box.clientWidth,s=W/34,n=30,tw=W*.18,th=W*.2,P=[];
+  for(let k=0;k<=600;k++){const a=Math.PI+k/600*2*Math.PI;
+    P.push([16*Math.sin(a)**3,13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)])}
+  const L=[0];for(let k=1;k<P.length;k++)L.push(L[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));
+  const tot=L[L.length-1];let k=0;
+  for(let i=0;i<n;i++){
+    const d=tot*i/n;while(L[k]<d)k++;
+    const x=P[k][0]*s,y=-(P[k][1]+2.5)*s,r=(Math.random()-.5)*24,e=document.createElement('div');
+    e.className='ht';
+    e.style.cssText=`width:${tw}px;height:${th}px;margin:${-th/2}px 0 0 ${-tw/2}px;opacity:0;transform:translate(${(Math.random()-.5)*40}px,${(Math.random()-.5)*40}px) scale(.3) rotate(${(Math.random()-.5)*40}deg)`;
+    face(e,i);box.appendChild(e);
+    later(()=>{e.style.transition='opacity .6s';e.style.opacity=1},i*40);
+    later(()=>{e.style.transition='transform 1.9s cubic-bezier(.22,1,.36,1)';e.style.transform=`translate(${x}px,${y}px) scale(1) rotate(${r}deg)`},1800+i*45);
+  }
+  later(()=>box.classList.add('beat'),1800+n*45+1900);
+}
+function openHeart(){clearInterval(tick);playing=false;show('s-heart');buildHeart()}
+$('toHeart').onclick=openHeart;
+$('s-heart').onclick=buildHeart;
+
+/* settings */
+$('gear').onclick=()=>$('panel').classList.toggle('on');
+function read(){for(const k in F)C[k]=$(F[k]).value}
+$('apply').onclick=()=>{read();fill();$('panel').classList.remove('on');
+  stopAll();started=false;$('gift').classList.remove('open');show('s-gift')};
+$('copy').onclick=async()=>{
+  read();const p=new URLSearchParams();
+  for(const k in DEFAULT)if(C[k]!==DEFAULT[k])p.set(k,C[k]);
+  const url=location.origin+location.pathname+(p.toString()?'?'+p.toString():'');
+  try{await navigator.clipboard.writeText(url);$('msg').textContent='คัดลอกลิงก์แล้ว ส่งให้เขาได้เลย 🎉'}
+  catch{$('msg').textContent=url}
+};
+</script>
+</body>
+</html>
